@@ -115,7 +115,7 @@ const Header = () => {
                 onClick={() => setShowprofile((prev) => !prev)}
               >
                 <img
-                  src={userdata.image ? userdata.image : patientimage}
+                  src={userdata?.image || patientimage}
                   alt="Patient"
                   className="w-full h-full object-cover"
                 />

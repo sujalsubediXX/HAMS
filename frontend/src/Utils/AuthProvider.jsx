@@ -6,7 +6,7 @@ const AuthContext = createContext(null);
 
 export const AuthProvider = ({ children }) => {
   const [user, setUser] = useState(null);
-  const [userData, setUserData] = useState(null);
+  const [userData, setUserData] = useState({});
   const [specialties, setSpecialties] = useState([]);
   const [loading, setLoading] = useState(true);
 
@@ -23,7 +23,7 @@ export const AuthProvider = ({ children }) => {
       console.warn("The server session could not be cleared:", error.message);
     } finally {
       setUser(null);
-      setUserData(null);
+      setUserData({});
     }
   }, []);
 
@@ -38,7 +38,7 @@ export const AuthProvider = ({ children }) => {
       : "/api/user/userdata";
     try {
       const { data } = await axios.get(`${API_BASE_URL}${endpoint}`);
-      setUserData(data.data || null);
+      setUserData(data.data || {});
     } catch (error) {
       if (error.response?.status === 401) await logout();
       else console.error("Unable to load account details:", error);
@@ -67,7 +67,7 @@ export const AuthProvider = ({ children }) => {
 
   useEffect(() => {
     if (user) fetchUserData();
-    else setUserData(null);
+    else setUserData({});
   }, [user, fetchUserData]);
 
   return (

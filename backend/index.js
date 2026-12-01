@@ -61,6 +61,7 @@ app.use("/api", apiLimiter);
 app.use("/api/user/login", loginLimiter);
 app.use("/api/doctor/login", loginLimiter);
 app.use("/api/admin/login", loginLimiter);
+app.use("/api/auth/login", loginLimiter);
 app.use("/api/user/register", registrationLimiter);
 app.get("/health", (_req, res) => res.status(200).json({ status: "ok" }));
 
