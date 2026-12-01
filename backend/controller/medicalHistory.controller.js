@@ -3,13 +3,25 @@ import BookAppointment from "../modules/bookAppointment.module.js";
 
 export const insertMedicalData = async (req, res) => {
   try {
-    const { patientID, doctorID, doctorName, diagnosis, treatment,remarks, appointmentId } =
+    const { patientID, doctorID, doctorName, diagnosis, treatment, remarks, appointmentId } =
       req.body;
+
+    const appointment = await BookAppointment.findById(appointmentId);
+    if (!appointment) return res.status(404).json({ message: "Appointment not found." });
+    if (req.auth.role === "Doctor" && appointment.doctorId.toString() !== req.auth.id) {
+      return res.status(403).json({ message: "You cannot update this appointment's medical record." });
+    }
+    if (req.auth.role === "Doctor" && doctorID && doctorID !== req.auth.id) {
+      return res.status(403).json({ message: "Doctor identity does not match the session." });
+    }
+    if (appointment.patientId.toString() !== String(patientID)) {
+      return res.status(400).json({ message: "Patient does not match the appointment." });
+    }
 
     // Create medical history record
     const createmedicaldata = await MedicalHistory.create({
       patientID,
-      doctorID,
+      doctorID: req.auth.role === "Doctor" ? req.auth.id : doctorID,
       appointmentId,
       doctorName,
       diagnosis,
@@ -49,10 +61,15 @@ export const insertMedicalData = async (req, res) => {
 export const UpatemedicalHistory = async (req, res) => {
   const { appointmentId, diagnosis, treatment } = req.body;
   try {
-    const updated = await MedicalHistory.findOneAndUpdate(
-      { appointmentId },
+    const record = await MedicalHistory.findOne({ appointmentId });
+    if (!record) return res.status(404).json({ message: "No record found." });
+    if (req.auth.role === "Doctor" && record.doctorID.toString() !== req.auth.id) {
+      return res.status(403).json({ message: "You cannot update this medical record." });
+    }
+    const updated = await MedicalHistory.findByIdAndUpdate(
+      record._id,
       { diagnosis, treatment },
-      { new: true }
+      { new: true, runValidators: true }
     );
 
     if (!updated) return res.status(404).json({ message: "No record found." });
@@ -63,16 +80,14 @@ export const UpatemedicalHistory = async (req, res) => {
   }
 };
 export const getMedicalhistory = async (req, res) => {
-  const { doctorID,id } = req.query;
   try {
-    let data = [];
-
-    if (doctorID) {
-      data = await MedicalHistory.find({ doctorID });
-    } else if (id) {
-     
-      data = await MedicalHistory.find({ patientID: id }); 
-    }
+    let filter;
+    if (req.auth.role === "Doctor") filter = { doctorID: req.auth.id };
+    else if (req.auth.role === "User") filter = { patientID: req.auth.id };
+    else if (req.query.doctorID) filter = { doctorID: req.query.doctorID };
+    else if (req.query.id) filter = { patientID: req.query.id };
+    else filter = {};
+    const data = await MedicalHistory.find(filter);
 
     if (!data) return res.status(404).json({ message: "No record found." });
 

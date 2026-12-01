@@ -210,7 +210,8 @@ export const getDoctorTimeSlots = async (req, res) => {
 // };
 export const matchDoctors = async (req, res) => {
   try {
-    const { specialty, patientEmail } = req.body;
+    const { specialty } = req.body;
+    const patientEmail = req.auth.email;
 
     if (!specialty || !patientEmail) {
       return res.status(400).json({
@@ -368,17 +369,18 @@ export const matchDoctors = async (req, res) => {
 
 export const bookAppointment = async (req, res) => {
   try {
-    const { email,name, date, time, specialty, doctorname, doctoremail } = req.body;
+    const { date, time, specialty, doctoremail } = req.body;
+    const email = req.auth.email;
 
     // Parse time slot "10:00 - 10:30"
     const [newStart, newEnd] = time.split(" - ").map((t) => t.trim());
 
     // Find patient
-    const patient = await User.findOne({ email });
+    const patient = await User.findById(req.auth.id);
     if (!patient) {
       return res.status(404).json({ message: "Patient not found" });
     }
-    const doctor = await Doctor.findOne({ email: doctoremail });
+    const doctor = await Doctor.findOne({ email: doctoremail, isActive: true });
     // const doctor = await Doctor.findOne({ email: doctoremail, isActive: true });
 
     if (!doctor) {
@@ -459,8 +461,8 @@ export const bookAppointment = async (req, res) => {
 
     // Create and save new appointment
     const newAppointment = new BookAppointment({
-      doctorName: doctorname,
-      patientName: name,
+      doctorName: doctor.name,
+      patientName: `${patient.firstName} ${patient.lastName}`.trim(),
       patientId: patient._id,
       doctorId: doctor._id,
       date: new Date(date),
@@ -505,6 +507,12 @@ export const rescheduleAppointment = async (req, res) => {
     if (!appointment) {
       return res.status(404).json({ message: "Appointment not found" });
     }
+    if (req.auth.role !== "Admin" && appointment.patientId.toString() !== req.auth.id) {
+      return res.status(403).json({ message: "You cannot reschedule this appointment." });
+    }
+    if (appointment.doctorId.toString() !== String(doctorID)) {
+      return res.status(400).json({ message: "Changing the doctor requires creating a new appointment." });
+    }
 
 
     const doctor = await Doctor.findById(doctorID);
@@ -521,7 +529,7 @@ export const rescheduleAppointment = async (req, res) => {
     }
 
     const existingAppointments = await BookAppointment.find({
-      doctorID,
+      doctorId: doctor._id,
       date: new Date(date),
       _id: { $ne: appointmentID },
       status: { $ne: "cancelled" },
@@ -581,16 +589,17 @@ export const rescheduleAppointment = async (req, res) => {
 export const getappointmentdata = async (req, res) => {
  
   try {
-    let data;
-    if (req.query.id) {
-      data = await BookAppointment.find({ patientId: req.query.id });
-    } else if (req.query.doctorID) {
-      data = await BookAppointment.find({ doctorId: req.query.doctorID });
-    }
+    const filter = req.auth.role === "Admin"
+      ? {}
+      : req.auth.role === "Doctor"
+        ? { doctorId: req.auth.id }
+        : { patientId: req.auth.id };
+    const data = await BookAppointment.find(filter);
 
     if (data) {
       return res.status(200).json({
         message: "Appointment data fetched successfully.",
+        data,
         appointment: data,
       });
     }
@@ -603,7 +612,7 @@ export const getappointmentdata = async (req, res) => {
 };
 
 export const patientByDoctorEmail = async (req, res) => {
-  const email = req.query.email;
+  const email = req.auth.role === "Doctor" ? req.auth.email : req.query.email;
 
   try {
     const doctor = await Doctor.findOne({ email });
@@ -742,11 +751,14 @@ export const CancelAppointment = async (req, res) => {
   const { _id } = req.params;
 
   try {
-    const appointment = await BookAppointment.findByIdAndUpdate(
-      _id,
-      { $set: { status: "cancelled" } },
-      { new: true }
-    );
+    const appointment = await BookAppointment.findById(_id);
+    if (!appointment) return res.status(404).json({ message: "Appointment not found" });
+    const isOwner = req.auth.role === "Admin"
+      || (req.auth.role === "User" && appointment.patientId.toString() === req.auth.id)
+      || (req.auth.role === "Doctor" && appointment.doctorId.toString() === req.auth.id);
+    if (!isOwner) return res.status(403).json({ message: "You cannot cancel this appointment." });
+    appointment.status = "cancelled";
+    await appointment.save();
 
     if (appointment) {
       return res
