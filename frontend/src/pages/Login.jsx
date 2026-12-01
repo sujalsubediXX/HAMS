@@ -5,68 +5,40 @@ import toast from "react-hot-toast";
 import axios from "axios";
 import { useAuth } from "../Utils/AuthProvider";
 import API_BASE_URL from "../config/api";
-const datas = {
-  role: ["User", "Doctor"],
-};
+import LoadingSpinner from "../Components/LoadingSpinner.jsx";
 
 
 const Login = () => {
   const navigate = useNavigate();
-  const { user, login } = useAuth();
+  const { user, login, loading: sessionLoading } = useAuth();
   const [showPassword, setShowpassword] = useState(false);
-  const [role, setRole] = useState("User");
   const [email, setemail] = useState("");
   const [password, setpassword] = useState("");
   const [loading, setLoading] = useState(false);
 
   useEffect(() => {
   
-      if (user?.role === "User") {
-        navigate("/");
-      } else if (user?.role === "Doctor") {
-        navigate("/doctor/profile");
-      }
-
+    if (user?.role === "User") navigate("/");
+    else if (user?.role === "Doctor") navigate("/doctor/profile");
+    else if (user?.role === "Admin") navigate("/admin/admindashboard");
   }, [user, navigate]);
 
   const setLogin = async () => {
     try {
       setLoading(true);
-      let res;
-      let location;
-
-      if (role === "User") {
-        res = await axios.post(`${API_BASE_URL}/api/user/login`, {
-          email,
-          password,
-        });
-        location = "/";
-      } else if (role === "Doctor") {
-        res = await axios.post(`${API_BASE_URL}/api/doctor/login`, {
-          email,
-          password,
-        });
-        location = "/doctor/profile";
-      }
-
-      const userdata = res.data.user;
-        toast.success("Login Success");
-        login(userdata);
-        navigate(location);
+      const { data } = await axios.post(`${API_BASE_URL}/api/auth/login`, {
+        email: email.trim(),
+        password,
+      });
+      login(data.user);
+      toast.success("Login successful");
+      navigate(data.user.role === "Doctor" ? "/doctor/profile" : "/");
     } catch (error) {
       if (error.response) {
         const status = error.response.status;
         const message = error.response.data.message || "Something went wrong";
 
-        if (status === 403) {
-          toast.error(message);
-        } else if (status === 404) {
-          toast.error("User not found.");
-        } else if (status === 401) {
-          toast.error("Invalid credentials.");
-        } else {
-          toast.error(message);
-        }
+        toast.error(status === 401 ? "Invalid email or password." : message);
       } else if (error.request) {
         toast.error("Server not responding. Is backend running?");
       } else {
@@ -97,7 +69,6 @@ const Login = () => {
               </h2>
               <p className="mb-7 text-center text-sm text-slate-500">Sign in securely to continue to your HAMS account.</p>
 
-              {/* ✅ Fixed onSubmit here */}
               <form
                 className="space-y-3 w-full"
                 onSubmit={(e) => {
@@ -203,32 +174,14 @@ const Login = () => {
                   </div>
                 </div>
 
-                <div className="flex w-full my-4 sm:flex-row items-center">
-                  <label className="mr-2">Are you a</label>
-                  <select
-                    className="ml-0 sm:ml-2 mt-2 sm:mt-0 outline-[2px] rounded-sm border border-gray-300 p-1"
-                    onChange={(e) => setRole(e.target.value)}
-                  >
-                    {datas.role.map((data, index) => (
-                      <option value={data} key={index}>
-                        {data}
-                      </option>
-                    ))}
-                  </select>
-                </div>
-
                 <button
                   type="submit"
-                  disabled={loading}
-                  className="w-full bg-blue-600 text-white p-3 rounded-lg hover:bg-blue-700 disabled:cursor-not-allowed disabled:opacity-70 transition duration-300 font-semibold cursor-pointer flex items-center justify-center"
+                  disabled={loading || sessionLoading}
+                  className="w-full bg-blue-600 text-white p-3 rounded-lg hover:bg-blue-700 disabled:cursor-not-allowed disabled:opacity-70 transition duration-300 font-semibold cursor-pointer flex items-center justify-center gap-2"
                 >
-                  {loading ? (
-                  <div className="w-7 h-7 border-3 border-white border-t-transparent rounded-full animate-spin"></div>
-
-                  ) : (
-                   
-                    "Login"
-                  )}
+                  {loading
+                    ? <><LoadingSpinner size="sm" label="Signing in" /> Signing in…</>
+                    : "Login"}
                 </button>
               </form>
               <div className="mt-6">

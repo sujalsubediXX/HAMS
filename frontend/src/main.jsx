@@ -6,6 +6,7 @@ import "./index.css";
 import App from "./App.jsx";
 import { Toaster } from "react-hot-toast";
 import axios from "axios";
+import LoadingSpinner from "./Components/LoadingSpinner.jsx";
 
 axios.defaults.withCredentials = true;
 
@@ -199,7 +200,7 @@ const router = createBrowserRouter([
 createRoot(document.getElementById("root")).render(
     <AuthProvider>
       <Toaster />
-      <Suspense fallback={<div className="min-h-screen grid place-items-center text-slate-600" role="status">Loading page…</div>}>
+      <Suspense fallback={<LoadingSpinner fullScreen label="Preparing your page" />}>
         <RouterProvider router={router} />
       </Suspense>
     </AuthProvider>
