@@ -11,7 +11,7 @@ const medicalHistorySchema = mongoose.Schema({
   },
   appointmentId:{
     type: mongoose.Schema.Types.ObjectId,
-    ref: "BookAppointments"
+    ref: "BookAppointment"
   },
   doctorName: {
     type: String,
