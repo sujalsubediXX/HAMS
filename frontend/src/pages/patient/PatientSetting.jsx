@@ -27,8 +27,8 @@ export default function PatientSetting() {
       toast.error("Fill all the fields.");
     } else if (cpass !== cpass2) {
       toast.error("Passwords don't match.");
-    } else if (cpass.length < 6) {
-      toast.error("Password length should be more than 6 characters.");
+    } else if (cpass.length < 12) {
+      toast.error("Password must be at least 12 characters.");
     } else {
       try {
         const res = await axios.put(`${API_BASE_URL}/api/user/updatepassword`, {

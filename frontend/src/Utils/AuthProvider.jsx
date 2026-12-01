@@ -1,106 +1,82 @@
 import { createContext, useState, useContext, useEffect, useCallback } from "react";
 import axios from "axios";
-import toast from "react-hot-toast";
 import API_BASE_URL from "../config/api";
-// Create AuthContext
-const AuthContext = createContext();
 
-// AuthProvider component
+const AuthContext = createContext(null);
+
 export const AuthProvider = ({ children }) => {
-  // Initialize user from localStorage safely
-  const [user, setUser] = useState(() => {
-    try {
-      const savedUser = localStorage.getItem("Users");
-      return savedUser ? JSON.parse(savedUser) : null;
-    } catch {
-      return null;
-    }
-  });
-
-  const [userData, setUserData] = useState([]);
+  const [user, setUser] = useState(null);
+  const [userData, setUserData] = useState(null);
   const [specialties, setSpecialties] = useState([]);
+  const [loading, setLoading] = useState(true);
 
- 
+  const login = useCallback((authenticatedUser) => setUser(authenticatedUser), []);
+  const updateSessionUser = useCallback((changes) => {
+    setUser((current) => current ? { ...current, ...changes } : current);
+    setUserData((current) => current ? { ...current, ...changes } : current);
+  }, []);
 
-  // Logout function
-  const logout = () => {
-    localStorage.removeItem("Users");
-    setUser(null);
-    setUserData([]);
-  };
+  const logout = useCallback(async () => {
+    try {
+      await axios.post(`${API_BASE_URL}/api/auth/logout`);
+    } catch (error) {
+      console.warn("The server session could not be cleared:", error.message);
+    } finally {
+      setUser(null);
+      setUserData(null);
+    }
+  }, []);
 
-  // Login function
-  const login = (userdata) => {
-    localStorage.setItem("Users", JSON.stringify(userdata));
-    setUser(userdata);
-  };
-
-  // Fetch user-specific data
   const fetchUserData = useCallback(async () => {
     if (!user) return;
-
-    let urlpath = "";
-
-    if (user?.role === "User") {
-      urlpath = `/api/user/userdata?email=${user.email}`;
-    } else if (user?.role === "Doctor") {
-      urlpath = `/api/doctor/doctordata?email=${user.email}`;
-    } else if (user?.role === "Admin") {
-      urlpath = `/api/admin/admindata`;
-    } else {
-      console.warn("Unknown role or missing user:", user);
+    if (user.role === "Admin") {
+      setUserData(user);
       return;
     }
-
+    const endpoint = user.role === "Doctor"
+      ? `/api/doctor/doctordata?email=${encodeURIComponent(user.email)}`
+      : "/api/user/userdata";
     try {
-      const res = await axios.get(`${API_BASE_URL}${urlpath}`);
-      if (res.status === 200) {
-        setUserData(res.data.data);
-      } else {
-        console.log("No data found or error status", res.status);
-      }
+      const { data } = await axios.get(`${API_BASE_URL}${endpoint}`);
+      setUserData(data.data || null);
     } catch (error) {
-      console.error("Error fetching user data:", error);
-      toast.error("Failed to fetch user data.");
+      if (error.response?.status === 401) await logout();
+      else console.error("Unable to load account details:", error);
     }
-  }, [user, API_BASE_URL]);
+  }, [user, logout]);
 
-  
   const fetchSpecialties = useCallback(async () => {
     try {
-      const response = await axios.get(`${API_BASE_URL}/api/specialty/getAllSpecialties`);
-      setSpecialties(response.data.data || []);
+      const { data } = await axios.get(`${API_BASE_URL}/api/specialty/getAllSpecialties`);
+      setSpecialties(data.data || []);
     } catch (error) {
-      console.error("Unable to fetch specialties:", error);
-      toast.error("Failed to load specialties.");
+      console.error("Unable to load specialties:", error);
     }
-  }, [API_BASE_URL]);
-
+  }, []);
 
   useEffect(() => {
-    if (user) {
-      fetchUserData();
-      fetchSpecialties();
-    } else {
-      setUserData([]);
-    }
-  }, [user, fetchUserData, fetchSpecialties]);
+    let active = true;
+    window.localStorage.removeItem("Users");
+    axios.get(`${API_BASE_URL}/api/auth/me`)
+      .then(({ data }) => { if (active) setUser(data.user); })
+      .catch(() => { if (active) setUser(null); })
+      .finally(() => { if (active) setLoading(false); });
+    fetchSpecialties();
+    return () => { active = false; };
+  }, [fetchSpecialties]);
 
- 
+  useEffect(() => {
+    if (user) fetchUserData();
+    else setUserData(null);
+  }, [user, fetchUserData]);
+
   return (
-    <AuthContext.Provider
-      value={{
-        user,
-        login,
-        logout,
-        userData,
-        specialties,
-        fetchSpecialties,
-      }}
-    >
+    <AuthContext.Provider value={{ user, userData, specialties, loading, login, logout, updateSessionUser, fetchSpecialties }}>
       {children}
     </AuthContext.Provider>
   );
 };
 
+// The provider and hook share one module to keep the auth API easy to consume.
+// eslint-disable-next-line react-refresh/only-export-components
 export const useAuth = () => useContext(AuthContext);
