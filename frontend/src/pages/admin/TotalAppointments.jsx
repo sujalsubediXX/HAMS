@@ -24,7 +24,7 @@ const TotalAppointments = () => {
           setAppointments(res.data.data);
          
         }
-      } catch (error) {
+      } catch {
         console.log("Error fetching appointment data");
       }
     })();

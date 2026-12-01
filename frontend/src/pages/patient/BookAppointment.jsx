@@ -64,12 +64,12 @@ export default function BookAppointment() {
       try {
         const res = await axios.post(`${API_BASE_URL}/api/appointment/matchDoctors`, loaddata);
         setFilteredDoctors(res.data.data);
-      } catch (error) {
+      } catch {
         console.log("No data");
       }
     };
     fetchMatchDoctor();
-  }, [selectedSpecialty, step]);
+  }, [selectedSpecialty, step, user?.email]);
   const getDayName = (dateStr) => {
     const date = new Date(dateStr);
     setDay(date);

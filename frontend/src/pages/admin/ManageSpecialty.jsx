@@ -1,4 +1,4 @@
-import React, { useEffect, useState } from "react";
+import React, { useCallback, useEffect, useState } from "react";
 import axios from "axios";
 import toast from "react-hot-toast";
 import ConfirmAlert from "../../Components/ConfirmAlert.jsx";
@@ -11,7 +11,7 @@ const ManageSpecialty = () => {
   const [data, setData] = useState("");
   const [searchQuery, setSearchQuery] = useState("");
 
-  const fetchSpecialties = async () => {
+  const fetchSpecialties = useCallback(async () => {
     try {
       const response = await axios.get(`${API_BASE_URL}/api/specialty/getAllSpecialties`);
       setSpecialty(response.data.data || []);
@@ -19,7 +19,7 @@ const ManageSpecialty = () => {
       console.error("Unable to fetch specialties:", error);
       toast.error("Failed to load specialties.");
     }
-  };
+  }, []);
 
   const handleAddSpecialty = async (e) => {
     e.preventDefault();
@@ -31,6 +31,7 @@ const ManageSpecialty = () => {
       await axios.post(`${API_BASE_URL}/api/specialty/addSpecialty`, { name: data });
       toast.success("Specialty added successfully.");
       setData("");
+      await fetchSpecialties();
     } catch (error) {
       console.error("Unable to add Specialty:", error);
       toast.error("Failed to add Specialty.");
@@ -44,6 +45,7 @@ const ManageSpecialty = () => {
       });
       toast.success("Specialty updated successfully.");
       setEditMode({ status: false, data: "" });
+      await fetchSpecialties();
     } catch (error) {
       console.error("Unable to edit Specialty:", error);
       toast.error("Failed to update Specialty.");
@@ -54,6 +56,7 @@ const ManageSpecialty = () => {
     try {
       await axios.delete(`${API_BASE_URL}/api/specialty/deleteSpecialty/${id}`);
       toast.success("Specialty deleted successfully.");
+      await fetchSpecialties();
     } catch (error) {
       console.error("Unable to delete Specialty:", error);
       toast.error("Failed to delete Specialty.");
@@ -63,7 +66,7 @@ const ManageSpecialty = () => {
   };
   useEffect(() => {
     fetchSpecialties();
-  }, [handleAddSpecialty, handleEditSpecialty, handleDeleteSpecialty]);
+  }, [fetchSpecialties]);
   const filteredSpecialty = specialty.filter((item) =>
     (item?.name || "").toLowerCase().includes(searchQuery.toLowerCase())
   );
