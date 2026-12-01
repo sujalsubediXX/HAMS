@@ -8,19 +8,15 @@ import { useAuth } from "../Utils/AuthProvider";
 import API_BASE_URL from "../config/api";
 const AdminLogin = () => {
   const navigate = useNavigate();
-  const { user, login } = useAuth();
+  const { user, login, loading: sessionLoading } = useAuth();
   const [showPassword, setShowpassword] = useState(false);
 
   const [email, setemail] = useState("");
   const [password, setpassword] = useState("");
   const [loading, setLoading] = useState(false);
   useEffect(() => {
-    setTimeout(() => {
-      if (user.role == "Admin") {
-        navigate("/admin/admindashboard");
-      }
-    }, 1000);
-  }, [user]);
+    if (user?.role === "Admin") navigate("/admin/admindashboard");
+  }, [user, navigate]);
 
   const setLogin = async () => {
     try {
@@ -33,16 +29,10 @@ const AdminLogin = () => {
       });
       location = "/admin/admindashboard";
 
-      const userdata = { email, role:"Admin", name: res.data.username };
-
-      setTimeout(() => {
-        toast.success("Login Success");
-        login(userdata);
-        navigate(location);
-      }, 2000);
+      toast.success("Login Success");
+      login(res.data.user);
+      navigate(location);
     } catch (error) {
-      setLoading(false);
-
       if (error.response) {
         const status = error.response.status;
         const message = error.response.data.message || "Something went wrong";
@@ -61,19 +51,22 @@ const AdminLogin = () => {
       } else {
         toast.error("Something went wrong. Please try again.");
       }
+    } finally {
+      setLoading(false);
     }
   };
 
   return (
     <>
-      <div className="min-h-screen w-full flex justify-center items-center bg-gray-100">
-        <div className="w-[92vw] md:w-[86vw] lg:w-[36%] pb-4 h-auto md:h-4/5 rounded-lg shadow-2xl flex md:flex-row overflow-hidden bg-white text-black">
+      <div className="min-h-screen w-full flex justify-center items-center bg-gradient-to-br from-slate-950 via-slate-900 to-blue-950 px-4 py-8">
+        <div className="w-full max-w-md pb-4 rounded-3xl shadow-2xl shadow-black/30 overflow-hidden bg-white text-black ring-1 ring-white/20">
           <div className="w-full  h-full">
             <div className="bg-white py-4 px-5 md:px-10">
-              <h2 className="text-3xl font-semibold mb-6 mt-4 text-center ">
+              <h2 className="text-3xl font-semibold mb-2 mt-4 text-center ">
                 <span className="text-[#0A7ABF]">Welcome</span>
                 <span className="text-[#333333]"> Back</span>
               </h2>
+              <p className="mb-7 text-center text-sm text-slate-500">Administrator access · authorized personnel only</p>
 
               {/* ✅ Fixed onSubmit here */}
               <form
@@ -86,7 +79,7 @@ const AdminLogin = () => {
                 <div>
                   <label
                     className="block text-gray-700 font-medium mb-2"
-                    htmlFor="email"
+                    htmlFor="admin-email"
                   >
                     Email
                   </label>
@@ -115,7 +108,9 @@ const AdminLogin = () => {
                         </g>
                       </svg>
                       <input
-                        type="text"
+                        type="email"
+                        id="admin-email"
+                        autoComplete="email"
                         placeholder="Enter your email."
                         required
                         className="w-full focus:outline-none"
@@ -128,7 +123,7 @@ const AdminLogin = () => {
                 <div>
                   <label
                     className="block text-gray-700 font-medium mb-2"
-                    htmlFor="password"
+                    htmlFor="admin-password"
                   >
                     Password
                   </label>
@@ -157,6 +152,8 @@ const AdminLogin = () => {
                       </svg>
                       <input
                         type={showPassword ? "text" : "password"}
+                        id="admin-password"
+                        autoComplete="current-password"
                         placeholder="Enter your password"
                         required
                         className="w-full focus:outline-none"
@@ -179,9 +176,10 @@ const AdminLogin = () => {
 
                 <button
                   type="submit"
+                  disabled={loading || sessionLoading}
                   className="w-full bg-blue-600 text-white p-3 my-6 rounded-lg hover:bg-blue-700 transition duration-300 font-semibold cursor-pointer flex items-center justify-center"
                 >
-                  {loading ? (
+                  {loading || sessionLoading ? (
                     <div className="w-7 h-7 border-3 border-white border-t-transparent rounded-full animate-spin"></div>
                   ) : (
                     "Login"

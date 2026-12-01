@@ -1,40 +1,44 @@
 
 import { createRoot } from "react-dom/client";
 import { createBrowserRouter, RouterProvider } from "react-router-dom";
+import { lazy, Suspense } from "react";
 import "./index.css";
 import App from "./App.jsx";
 import { Toaster } from "react-hot-toast";
+import axios from "axios";
 
-import Login from "./pages/Login.jsx";
-import Register from "./pages/Register.jsx";
+axios.defaults.withCredentials = true;
+
+const Login = lazy(() => import("./pages/Login.jsx"));
+const Register = lazy(() => import("./pages/Register.jsx"));
 // UserPanel
-import Userlayout from "./layouts/Userlayout.jsx";
-import Home from "./pages/patient/Home.jsx";
-import PatientSetting from "./pages/patient/PatientSetting.jsx";
-import PatientLocation from "./pages/patient/PatientLocation.jsx";
+const Userlayout = lazy(() => import("./layouts/Userlayout.jsx"));
+const Home = lazy(() => import("./pages/patient/Home.jsx"));
+const PatientSetting = lazy(() => import("./pages/patient/PatientSetting.jsx"));
+const PatientLocation = lazy(() => import("./pages/patient/PatientLocation.jsx"));
 // AdminPanel
-import Adminlayout from "./layouts/Adminlayout.jsx";
-import AddDoctor from "./pages/admin/AddDocotor.jsx";
-import ManageDoctors from "./pages/admin/ManageDoctors.jsx";
-import ManagePatients from "./pages/admin/ManagePatients.jsx";
-import AdminDashboard from "./pages/admin/AdminDashboard.jsx";
-import AdminSetting from "./pages/admin/AdminSetting.jsx";
-import BranchLocation from "./pages/admin/BranchLocation.jsx";
+const Adminlayout = lazy(() => import("./layouts/Adminlayout.jsx"));
+const AddDoctor = lazy(() => import("./pages/admin/AddDocotor.jsx"));
+const ManageDoctors = lazy(() => import("./pages/admin/ManageDoctors.jsx"));
+const ManagePatients = lazy(() => import("./pages/admin/ManagePatients.jsx"));
+const AdminDashboard = lazy(() => import("./pages/admin/AdminDashboard.jsx"));
+const AdminSetting = lazy(() => import("./pages/admin/AdminSetting.jsx"));
+const BranchLocation = lazy(() => import("./pages/admin/BranchLocation.jsx"));
 import { AuthProvider } from "./Utils/AuthProvider.jsx";
 
 import ProtectedRoutes from "./Utils/ProtectedRoutes.jsx";
-import BookAppointment from "./pages/patient/BookAppointment.jsx";
-import PatientProfile from "./pages/patient/PatientProfile.jsx";
-import Doctorlayout from "./layouts/Doctorlayout.jsx";
-import DoctorProfile from "./pages/doctor/DoctorProfile.jsx";
-import Appointments from "./pages/doctor/Appointments.jsx";
-import Patients from "./pages/doctor/Patients.jsx";
-import Settings from "./pages/doctor/Settings.jsx";
-import About from "./pages/patient/About.jsx";
-import Service from "./pages/patient/Service.jsx";
-import TotalAppointments  from "./pages/admin/TotalAppointments.jsx";
-import ManageSpecialty from "./pages/admin/ManageSpecialty.jsx";
-import AdminLogin from "./pages/AdminLogin.jsx";
+const BookAppointment = lazy(() => import("./pages/patient/BookAppointment.jsx"));
+const PatientProfile = lazy(() => import("./pages/patient/PatientProfile.jsx"));
+const Doctorlayout = lazy(() => import("./layouts/Doctorlayout.jsx"));
+const DoctorProfile = lazy(() => import("./pages/doctor/DoctorProfile.jsx"));
+const Appointments = lazy(() => import("./pages/doctor/Appointments.jsx"));
+const Patients = lazy(() => import("./pages/doctor/Patients.jsx"));
+const Settings = lazy(() => import("./pages/doctor/Settings.jsx"));
+const About = lazy(() => import("./pages/patient/About.jsx"));
+const Service = lazy(() => import("./pages/patient/Service.jsx"));
+const TotalAppointments = lazy(() => import("./pages/admin/TotalAppointments.jsx"));
+const ManageSpecialty = lazy(() => import("./pages/admin/ManageSpecialty.jsx"));
+const AdminLogin = lazy(() => import("./pages/AdminLogin.jsx"));
 
 
 
@@ -195,6 +199,8 @@ const router = createBrowserRouter([
 createRoot(document.getElementById("root")).render(
     <AuthProvider>
       <Toaster />
-      <RouterProvider router={router} />
+      <Suspense fallback={<div className="min-h-screen grid place-items-center text-slate-600" role="status">Loading page…</div>}>
+        <RouterProvider router={router} />
+      </Suspense>
     </AuthProvider>
 );
