@@ -1,4 +1,4 @@
-import React, { useState, useRef, useEffect } from "react";
+import React, { useState, useRef, useEffect, useCallback } from "react";
 import { useNavigate } from "react-router-dom";
 import axios from "axios";
 import toast from "react-hot-toast";
@@ -32,7 +32,7 @@ const PatientProfile = () => {
     address: "",
     image: "",
   });
-  const { user, userData } = useAuth();
+  const { user, userData, updateSessionUser } = useAuth();
 
   const [rescheduledata, setrescheduledata] = useState({
     date: "",
@@ -102,7 +102,7 @@ const PatientProfile = () => {
     fetchHistory();
   }, [uservalue, confirm]);
 
-  const fetchTimeSlots = async () => {
+  const fetchTimeSlots = useCallback(async () => {
     if (!docID || !rescheduledata.date) return;
     try {
       const res = await axios.get(
@@ -119,15 +119,15 @@ const PatientProfile = () => {
       setTimeslot([]);
       toast.error("Error fetching time slots.");
     }
-  };
+  }, [docID, rescheduledata.date]);
 
   useEffect(() => {
-    if (showRescheduleModal && docID && rescheduledata.date) {
+    if (showRescheduleModal) {
       fetchTimeSlots();
     } else {
       setTimeslot([]);
     }
-  }, [showRescheduleModal, docID, rescheduledata.date]);
+  }, [showRescheduleModal, fetchTimeSlots]);
 
   const handleInputChange = (e) => {
     const { name, value } = e.target;
@@ -141,8 +141,7 @@ const PatientProfile = () => {
         updatedata: formData,
       });
       if (res.status === 200) {
-        const updateData = { email: formData.email, role: "User" };
-        localStorage.setItem("Users", JSON.stringify(updateData));
+        updateSessionUser(res.data.data);
       }
       setEditable(false);
       toast.success("Profile edited");
@@ -163,13 +162,13 @@ const PatientProfile = () => {
         });
         if (res.status === 201) {
           toast.success("Image inserted successfully.");
-          setFormData((prev) => ({ ...prev, image: res.data.image }));
+          setFormData((prev) => ({ ...prev, image: res.data.imageUrl }));
           setProfileimage("");
           fileInputRef.current.value = "";
           navigate("/profile");
         } else toast.error("Image not inserted.");
       } else toast.error("Select an image first.");
-    } catch (error) {
+    } catch {
       toast.error("Error from the server");
     }
   };
@@ -180,7 +179,7 @@ const PatientProfile = () => {
       if (res.status === 200) toast.success("Appointment cancelled.");
       else toast.error("Appointment cancellation failed.");
       setConfirm(false);
-    } catch (error) {
+    } catch {
       toast.error("Appointment cancellation failed.");
       setConfirm(false);
     }

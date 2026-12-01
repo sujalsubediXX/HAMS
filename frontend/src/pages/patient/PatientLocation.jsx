@@ -47,7 +47,7 @@ export const PatientLocation = () => {
             },
           ]);
         }
-      } catch (error) {
+      } catch {
         console.log("Failed to fetch user location");
       }
 

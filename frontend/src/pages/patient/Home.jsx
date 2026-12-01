@@ -6,7 +6,6 @@ import { FaArrowRightLong } from "react-icons/fa6";
 import { useAuth } from "../../Utils/AuthProvider.jsx";
 import docimage from "/docimage.jpg";
 import SliderImage from "./SliderImage.jsx";
-import { motion } from "framer-motion";
 
 const Home = () => {
   const [visible, setVisible] = useState(false);
