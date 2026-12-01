@@ -138,9 +138,11 @@ const Register = () => {
                 <input
                   type="password"
                   id="password"
-                  {...register("password", { required: "Password is required", minLength: { value: 6, message: "Password must be at least 6 characters" } })}
+                  autoComplete="new-password"
+                  {...register("password", { required: "Password is required", minLength: { value: 12, message: "Use at least 12 characters" } })}
                   className="block w-full shadow-sm sm:text-sm rounded-md border p-2"
                 />
+                <p className="mt-1 text-xs text-gray-500">Use at least 12 characters for a stronger password.</p>
                 {errors.password && <span className="text-sm text-red-400">{errors.password.message}</span>}
               </div>
 
@@ -149,6 +151,7 @@ const Register = () => {
                 <input
                   type="password"
                   id="confirmPassword"
+                  autoComplete="new-password"
                   {...register("confirmPassword", { required: "Confirm password is required", validate: (value) => value === password || "Passwords do not match" })}
                   className="block w-full shadow-sm sm:text-sm rounded-md border p-2"
                 />

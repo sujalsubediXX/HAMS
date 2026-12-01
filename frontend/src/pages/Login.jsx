@@ -49,13 +49,11 @@ const Login = () => {
         location = "/doctor/profile";
       }
 
-      const userdata = { email, role, name: res.data.username };
+      const userdata = res.data.user;
         toast.success("Login Success");
         login(userdata);
         navigate(location);
     } catch (error) {
-      setLoading(false);
-
       if (error.response) {
         const status = error.response.status;
         const message = error.response.data.message || "Something went wrong";
@@ -74,13 +72,15 @@ const Login = () => {
       } else {
         toast.error("Something went wrong. Please try again.");
       }
+    } finally {
+      setLoading(false);
     }
   };
 
   return (
     <>
-      <div className="min-h-screen w-full flex justify-center items-center bg-gray-100">
-        <div className="w-[92vw] md:w-[86vw] lg:w-3/5 h-auto md:h-4/5 rounded-lg shadow-2xl flex md:flex-row overflow-hidden bg-white text-black">
+      <div className="min-h-screen w-full flex justify-center items-center bg-gradient-to-br from-sky-50 via-white to-blue-100 px-4 py-8">
+        <div className="w-full max-w-5xl min-h-[34rem] rounded-3xl shadow-2xl shadow-slate-300/60 flex md:flex-row overflow-hidden bg-white text-black ring-1 ring-slate-200">
           <div className="hidden md:block md:w-1/2">
             <img
               // src={loginside}
@@ -91,10 +91,11 @@ const Login = () => {
           </div>
           <div className="w-full md:w-1/2 h-full">
             <div className="bg-white py-4 px-5 md:px-10">
-              <h2 className="text-3xl font-semibold mb-6 mt-4 text-center ">
+              <h2 className="text-3xl font-semibold mb-2 mt-4 text-center ">
                 <span className="text-[#0A7ABF]">Welcome</span>
                 <span className="text-[#333333]"> Back</span>
               </h2>
+              <p className="mb-7 text-center text-sm text-slate-500">Sign in securely to continue to your HAMS account.</p>
 
               {/* ✅ Fixed onSubmit here */}
               <form
@@ -107,7 +108,7 @@ const Login = () => {
                 <div>
                   <label
                     className="block text-gray-700 font-medium mb-2"
-                    htmlFor="email"
+                    htmlFor="login-email"
                   >
                     Email
                   </label>
@@ -136,7 +137,9 @@ const Login = () => {
                         </g>
                       </svg>
                       <input
-                        type="text"
+                        type="email"
+                        id="login-email"
+                        autoComplete="email"
                         placeholder="Enter your email."
                         required
                         className="w-full focus:outline-none"
@@ -149,7 +152,7 @@ const Login = () => {
                 <div>
                   <label
                     className="block text-gray-700 font-medium mb-2"
-                    htmlFor="password"
+                    htmlFor="login-password"
                   >
                     Password
                   </label>
@@ -178,6 +181,8 @@ const Login = () => {
                       </svg>
                       <input
                         type={showPassword ? "text" : "password"}
+                        id="login-password"
+                        autoComplete="current-password"
                         placeholder="Enter your password"
                         required
                         className="w-full focus:outline-none"
@@ -214,7 +219,8 @@ const Login = () => {
 
                 <button
                   type="submit"
-                  className="w-full bg-blue-600 text-white p-3 rounded-lg hover:bg-blue-700 transition duration-300 font-semibold cursor-pointer flex items-center justify-center"
+                  disabled={loading}
+                  className="w-full bg-blue-600 text-white p-3 rounded-lg hover:bg-blue-700 disabled:cursor-not-allowed disabled:opacity-70 transition duration-300 font-semibold cursor-pointer flex items-center justify-center"
                 >
                   {loading ? (
                   <div className="w-7 h-7 border-3 border-white border-t-transparent rounded-full animate-spin"></div>
