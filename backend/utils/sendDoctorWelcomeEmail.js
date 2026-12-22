@@ -1,7 +1,6 @@
 // utils/sendDoctorWelcomeEmail.js
 import nodemailer from "nodemailer";
-import dotenv from "dotenv";
-dotenv.config();
+
 
 const escapeHtml = (value) => String(value).replace(/[&<>"']/g, (character) => ({
   "&": "&amp;",
