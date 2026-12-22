@@ -32,7 +32,7 @@ if (process.env.NODE_ENV === "production" && !process.env.API_PUBLIC_URL) {
   throw new Error("API_PUBLIC_URL must be configured in production for uploaded media links.");
 }
 
-const allowedOrigins = (process.env.API_PUBLIC_URL || "https://hams-omvc.onrender.com/")
+const allowedOrigins = (process.env.API_PUBLIC_URL || "https://hams-omvc.onrender.com,https://hams-mu.vercel.app").replace(/\/+$/, "")
   .split(",")
   .map((origin) => origin.trim());
 

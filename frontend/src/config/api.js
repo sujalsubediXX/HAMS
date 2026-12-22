@@ -1,5 +1,3 @@
-
-
-const API_BASE_URL = (import.meta.env.Backend_URL || "").replace(/\/$/, "");
+const API_BASE_URL = ("https://hams-omvc.onrender.com").replace(/\/$/, "");
 
 export default API_BASE_URL;
