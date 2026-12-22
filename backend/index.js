@@ -7,7 +7,7 @@ import { fileURLToPath } from "node:url";
 import cookieParser from "cookie-parser";
 import helmet from "helmet";
 import { rateLimit } from "express-rate-limit";
-
+import { keepServerAlive } from "./KeepAliveServer.js";
 import userRouter from "./routes/user.routes.js";
 import doctorRouter from "./routes/doctor.routes.js";
 import adminRouter from "./routes/admin.route.js";
@@ -91,6 +91,20 @@ const startServer = async () => {
     }
     return res.status(500).json({ message: "Internal server error." });
   });
+
+
+  app.get("/health", (_req, res) => {
+    res.status(200).json({
+      success: true,
+      message: "HAMS server is alive",
+    });
+  });
+
+  // Initial health check
+  keepServerAlive();
+
+  // Check every 14 minutes
+  setInterval(keepServerAlive, 14 * 60 * 1000);
 
   app.listen(port, () => {
     console.log(`APP listening on port : ${port}`);
