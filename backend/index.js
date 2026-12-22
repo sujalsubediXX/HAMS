@@ -32,19 +32,18 @@ if (process.env.NODE_ENV === "production" && !process.env.API_PUBLIC_URL) {
   throw new Error("API_PUBLIC_URL must be configured in production for uploaded media links.");
 }
 
-const allowedOrigins = (process.env.API_PUBLIC_URL || "https://hams-omvc.onrender.com,https://hams-mu.vercel.app").replace(/\/+$/, "")
-  .split(",")
-  .map((origin) => origin.trim());
-
 app.disable("x-powered-by");
 app.use(helmet());
-app.use(cors({
-  origin(origin, callback) {
-    if (!origin || allowedOrigins.includes(origin)) return callback(null, true);
-    return callback(new Error("Origin is not allowed by CORS."));
-  },
-  credentials: true,
-}));
+app.use(
+  cors({
+    origin: [
+      "https://hams-mu.vercel.app",
+      "https://hams-omvc.onrender.com",
+    ],
+    methods: ["GET", "POST", "PUT", "PATCH", "DELETE", "OPTIONS"],
+    credentials: true,
+  })
+);
 app.use(express.json({ limit: "1mb" }));
 app.use(cookieParser());
 app.use(csrfOriginGuard);
