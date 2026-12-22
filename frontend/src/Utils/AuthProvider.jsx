@@ -1,4 +1,10 @@
-import { createContext, useState, useContext, useEffect, useCallback } from "react";
+import {
+  createContext,
+  useState,
+  useContext,
+  useEffect,
+  useCallback,
+} from "react";
 import axios from "axios";
 import API_BASE_URL from "../config/api";
 
@@ -10,10 +16,13 @@ export const AuthProvider = ({ children }) => {
   const [specialties, setSpecialties] = useState([]);
   const [loading, setLoading] = useState(true);
 
-  const login = useCallback((authenticatedUser) => setUser(authenticatedUser), []);
+  const login = useCallback(
+    (authenticatedUser) => setUser(authenticatedUser),
+    [],
+  );
   const updateSessionUser = useCallback((changes) => {
-    setUser((current) => current ? { ...current, ...changes } : current);
-    setUserData((current) => current ? { ...current, ...changes } : current);
+    setUser((current) => (current ? { ...current, ...changes } : current));
+    setUserData((current) => (current ? { ...current, ...changes } : current));
   }, []);
 
   const logout = useCallback(async () => {
@@ -33,9 +42,10 @@ export const AuthProvider = ({ children }) => {
       setUserData(user);
       return;
     }
-    const endpoint = user.role === "Doctor"
-      ? `/api/doctor/doctordata?email=${encodeURIComponent(user.email)}`
-      : "/api/user/userdata";
+    const endpoint =
+      user.role === "Doctor"
+        ? `/api/doctor/doctordata?email=${encodeURIComponent(user.email)}`
+        : "/api/user/userdata";
     try {
       const { data } = await axios.get(`${API_BASE_URL}${endpoint}`);
       setUserData(data.data || {});
@@ -47,7 +57,9 @@ export const AuthProvider = ({ children }) => {
 
   const fetchSpecialties = useCallback(async () => {
     try {
-      const { data } = await axios.get(`${API_BASE_URL}/api/specialty/getAllSpecialties`);
+      const { data } = await axios.get(
+        `${API_BASE_URL}/api/specialty/getAllSpecialties`,
+      );
       setSpecialties(data.data || []);
     } catch (error) {
       console.error("Unable to load specialties:", error);
@@ -57,12 +69,23 @@ export const AuthProvider = ({ children }) => {
   useEffect(() => {
     let active = true;
     window.localStorage.removeItem("Users");
-    axios.get(`${API_BASE_URL}/api/auth/me`)
-      .then(({ data }) => { if (active) setUser(data.user); })
-      .catch(() => { if (active) setUser(null); })
-      .finally(() => { if (active) setLoading(false); });
+    axios
+      .get(`${API_BASE_URL}/api/auth/me`, {
+        withCredentials: true,
+      })
+      .then(({ data }) => {
+        if (active) setUser(data.user);
+      })
+      .catch(() => {
+        if (active) setUser(null);
+      })
+      .finally(() => {
+        if (active) setLoading(false);
+      });
     fetchSpecialties();
-    return () => { active = false; };
+    return () => {
+      active = false;
+    };
   }, [fetchSpecialties]);
 
   useEffect(() => {
@@ -71,12 +94,21 @@ export const AuthProvider = ({ children }) => {
   }, [user, fetchUserData]);
 
   return (
-    <AuthContext.Provider value={{ user, userData, specialties, loading, login, logout, updateSessionUser, fetchSpecialties }}>
+    <AuthContext.Provider
+      value={{
+        user,
+        userData,
+        specialties,
+        loading,
+        login,
+        logout,
+        updateSessionUser,
+        fetchSpecialties,
+      }}
+    >
       {children}
     </AuthContext.Provider>
   );
 };
 
-// The provider and hook share one module to keep the auth API easy to consume.
-// eslint-disable-next-line react-refresh/only-export-components
 export const useAuth = () => useContext(AuthContext);
