@@ -6,15 +6,7 @@ import { AUTH_COOKIE } from "../utils/auth.js";
 
 const modelsByRole = { User, Doctor, Admin };
 
-export const csrfOriginGuard = (req, res, next) => {
-  const unsafeMethod = ["POST", "PUT", "PATCH", "DELETE"].includes(req.method);
-  if (!unsafeMethod || !req.cookies?.[AUTH_COOKIE]) return next();
-  const trustedOrigins = (process.env.FRONTEND_URL || "http://localhost:5173,http://localhost:4173")
-    .split(",")
-    .map((origin) => origin.trim());
-  if (trustedOrigins.includes(req.get("origin"))) return next();
-  return res.status(403).json({ message: "Request origin is not allowed." });
-};
+
 
 export const requireAuth = async (req, res, next) => {
   try {
