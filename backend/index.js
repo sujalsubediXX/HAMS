@@ -17,20 +17,12 @@ import hospitalBranch from "./routes/hospitalBranch.route.js";
 import doctorSpecialty from "./routes/specialty.route.js";
 import authRouter from "./routes/auth.route.js";
 import appointmentReminderJob from './utils/appointmentReminderJob.js';
-import { csrfOriginGuard } from "./middleware/auth.middleware.js";
-dotenv.config();
 const app = express();
+app.use(express.json({ limit: "1mb" }));
+app.use(cookieParser());
+dotenv.config();
 const currentDirectory = path.dirname(fileURLToPath(import.meta.url));
 
-if (!process.env.JWT_SECRET || process.env.JWT_SECRET.length < 32) {
-  throw new Error("JWT_SECRET must be set to a random value of at least 32 characters.");
-}
-if (process.env.NODE_ENV === "production" && !process.env.FRONTEND_URL) {
-  throw new Error("FRONTEND_URL must be configured in production.");
-}
-if (process.env.NODE_ENV === "production" && !process.env.API_PUBLIC_URL) {
-  throw new Error("API_PUBLIC_URL must be configured in production for uploaded media links.");
-}
 
 app.disable("x-powered-by");
 app.use(helmet());
@@ -39,14 +31,15 @@ app.use(
     origin: [
       "https://hams-mu.vercel.app",
       "https://hams-omvc.onrender.com",
-    ],
+      "http://localhost:3000",
+      "http://localhost:5173",
+        ],
     methods: ["GET", "POST", "PUT", "PATCH", "DELETE", "OPTIONS"],
+    allowedHeaders: ["Content-Type", "Authorization"],
     credentials: true,
   })
 );
-app.use(express.json({ limit: "1mb" }));
-app.use(cookieParser());
-app.use(csrfOriginGuard);
+
 app.use("/uploads", express.static(path.join(currentDirectory, "uploads"), {
   dotfiles: "deny",
   index: false,
