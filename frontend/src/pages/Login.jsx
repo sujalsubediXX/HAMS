@@ -7,7 +7,6 @@ import { useAuth } from "../Utils/AuthProvider";
 import API_BASE_URL from "../config/api";
 import LoadingSpinner from "../Components/LoadingSpinner.jsx";
 
-
 const Login = () => {
   const navigate = useNavigate();
   const { user, login, loading: sessionLoading } = useAuth();
@@ -17,7 +16,6 @@ const Login = () => {
   const [loading, setLoading] = useState(false);
 
   useEffect(() => {
-  
     if (user?.role === "User") navigate("/");
     else if (user?.role === "Doctor") navigate("/doctor/profile");
     else if (user?.role === "Admin") navigate("/admin/admindashboard");
@@ -26,10 +24,17 @@ const Login = () => {
   const setLogin = async () => {
     try {
       setLoading(true);
-      const { data } = await axios.post(`${API_BASE_URL}/api/auth/login`, {
-        email: email.trim(),
-        password,
-      });
+      const { data } = await axios.post(
+        `${API_BASE_URL}/api/auth/login`,
+        {
+          email: email.trim(),
+          password,
+        },
+        {
+          withCredentials: true,
+        },
+      );
+
       login(data.user);
       toast.success("Login successful");
       navigate(data.user.role === "Doctor" ? "/doctor/profile" : "/");
@@ -67,7 +72,9 @@ const Login = () => {
                 <span className="text-[#0A7ABF]">Welcome</span>
                 <span className="text-[#333333]"> Back</span>
               </h2>
-              <p className="mb-7 text-center text-sm text-slate-500">Sign in securely to continue to your HAMS account.</p>
+              <p className="mb-7 text-center text-sm text-slate-500">
+                Sign in securely to continue to your HAMS account.
+              </p>
 
               <form
                 className="space-y-3 w-full"
@@ -179,9 +186,14 @@ const Login = () => {
                   disabled={loading || sessionLoading}
                   className="w-full bg-blue-600 text-white p-3 rounded-lg hover:bg-blue-700 disabled:cursor-not-allowed disabled:opacity-70 transition duration-300 font-semibold cursor-pointer flex items-center justify-center gap-2"
                 >
-                  {loading
-                    ? <><LoadingSpinner size="sm" label="Signing in" /> Signing in…</>
-                    : "Login"}
+                  {loading ? (
+                    <>
+                      <LoadingSpinner size="sm" label="Signing in" /> Signing
+                      in…
+                    </>
+                  ) : (
+                    "Login"
+                  )}
                 </button>
               </form>
               <div className="mt-6">
