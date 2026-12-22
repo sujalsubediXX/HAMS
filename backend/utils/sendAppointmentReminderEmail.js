@@ -1,6 +1,4 @@
 import nodemailer from 'nodemailer';
-import dotenv from 'dotenv';
-dotenv.config();
 
 const sendAppointmentReminderEmail = async (patientEmail, patientName, doctorName, date, startTime, endTime) => {
   try {
