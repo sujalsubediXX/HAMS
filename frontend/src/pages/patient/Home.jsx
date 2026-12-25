@@ -9,9 +9,7 @@ import SliderImage from "./SliderImage.jsx";
 // JSX member expressions are not counted as variable reads by the current lint config.
 // eslint-disable-next-line no-unused-vars
 import { motion } from "framer-motion";
-import API_BASE_URL from "../../config/api.js";
 const Home = () => {
-  console.log(API_BASE_URL)
   const [visible, setVisible] = useState(false);
   const { user } = useAuth();
 
